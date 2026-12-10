@@ -1,0 +1,13 @@
+# 虚拟环境
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# 产出物
+output/
+
+# 系统
+.DS_Store
+Thumbs.db
+desktop.ini
