@@ -66,7 +66,7 @@ cd Wechat-Articles-Save && pip install -e .
 
 #### 2. 图形界面：粘贴、点一下、完事
 
-<img src="docs/gui.png" width="700" alt="图形界面：粘贴链接 → 开始保存 → 自动打开目录">
+<img src="docs/gui.png?v=2" width="700" alt="图形界面：粘贴链接 → 开始保存 → 自动打开目录">
 
 ```bash
 wechat-save gui        # 或 wechat-save-gui

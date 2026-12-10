@@ -66,7 +66,7 @@ cd Wechat-Articles-Save && pip install -e .
 
 #### 2. GUI: paste, click, done
 
-<img src="docs/gui.png" width="700" alt="GUI: paste a link, hit save, the output folder opens">
+<img src="docs/gui.png?v=2" width="700" alt="GUI: paste a link, hit save, the output folder opens">
 
 ```bash
 wechat-save gui        # or: wechat-save-gui
