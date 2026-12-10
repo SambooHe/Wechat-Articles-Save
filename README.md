@@ -244,6 +244,19 @@ output/
 - 需要登录态的私有文章
 - 白名单转载文章
 
+## 来源与致谢
+
+抓取与 Markdown 转换部分源自 [**jackwener/wechat-article-to-markdown**](https://github.com/jackwener/wechat-article-to-markdown)（MIT），在其基础上重写了抓取层，并扩展了 HTML / PDF 输出、排版保真、存档体检与留言并入。
+
+| 沿用的 | 本项目的改动 |
+| --- | --- |
+| 正文 DOM 解析思路、懒加载图修复、噪声节点移除 | 抓取方式从 Camoufox 改为 requests 直取，去掉浏览器依赖 |
+| 图片扩展名推断与并发下载、链接替换 | 新增 `content.html` 原始排版存档，HTML/PDF 不再经 Markdown 中转 |
+| markdownify 转换配置、Markdown 清理规则 | 新增单文件 HTML、A4 PDF、`verify.py`、`add_comments.py` |
+| 输出目录与文件名规则、md 头部元信息格式 | 排版保真处理、跨平台改造、清除本机环境依赖 |
+
+完整声明与上游 MIT 许可文本见 [NOTICE](NOTICE)。
+
 ## 文件说明
 
 ```
@@ -255,6 +268,7 @@ scripts/add_comments.py        读者留言结构化并入
 references/troubleshooting.md  故障排查与排版失真的坑
 references/sample-comments.txt 留言解析样例（虚构数据）
 docs/                          README 配图
+NOTICE                         第三方代码来源与上游 MIT 许可
 ```
 
 ## 说明

@@ -1,0 +1,59 @@
+# 第三方代码来源声明 / Third-Party Notices
+
+本项目（Wechat-Articles-Save）基于以下开源项目二次开发，特此声明并致谢。
+
+## 上游项目
+
+| 项 | 内容 |
+| --- | --- |
+| 名称 | wechat-article-to-markdown |
+| 作者 | jackwener |
+| 地址 | https://github.com/jackwener/wechat-article-to-markdown |
+| 许可 | MIT（上游 README 的 License 章节与 `pyproject.toml` 的 `license = "MIT"`；仓库内未附 LICENSE 文件） |
+| 版权 | Copyright (c) jackwener |
+
+## 沿用的部分
+
+集中在 `scripts/fetch_wx.py`：
+
+- 微信正文 DOM 的解析思路：`#js_content` 定位、`data-src` → `src` 懒加载修复、`script` / `style` / `.qr_code_pc` / `.reward_area` 等噪声节点移除
+- 图片扩展名推断（`wx_fmt=` 或路径后缀）与命名规则（`img_001.ext`）、并发下载、远程链接替换为本地路径
+- `markdownify` 的转换配置（`heading_style` / `bullets` / `convert` 列表）
+- Markdown 清理规则：`&nbsp;` 替换、连续空行压缩、行尾空格去除
+- 输出目录与文件名规则（标题截断 80 字符、非法字符替换为 `_`）
+- Markdown 头部元信息格式（`# 标题` / `> 公众号` / `> 发布时间` / `> 原文链接` / `---`）
+
+## 本项目的主要改动
+
+- **抓取方式**：Camoufox（Playwright + 反检测 Firefox）→ `requests` + 桌面 UA 直取，去掉浏览器依赖，单篇 3～6 秒
+- **新增 `content.html` 原始排版存档**：HTML / PDF 从原始 DOM 渲染，不再经 Markdown 中转，保住内联样式排版
+- **新增单文件 HTML 输出**：图片 base64 内嵌、点击放大、深色模式、移动端自适应
+- **新增 A4 PDF 输出**：本机 Chromium 内核浏览器无头打印，Windows / macOS / Linux 三平台探测
+- **新增 `verify.py`**：存档体检（三份齐全、图片内嵌、上标、color-mix 残留、PDF 空白）
+- **新增 `add_comments.py`**：读者留言结构化并入
+- **排版保真处理**：`color-mix()` → `rgba()`、正文色与品牌绿换主题变量、`sup`/`sub`/`figcaption` 转换、`<br>` 硬换行保留、行内 `code` 不断行
+- **跨平台改造**：清除硬编码绝对路径与本机环境依赖
+
+## MIT License（上游许可文本）
+
+```
+Copyright (c) jackwener
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

@@ -14,6 +14,10 @@
   实测浏览器 8 秒才起得来，且 new_page() 可能永久挂起（100 秒硬超时仍未返回），
   没有超时保护就会卡死整条链路。而 requests 带桌面 UA 直取 4MB 页面只需 1~5 秒。
   微信拦的是 UA 和 Referer，不是浏览器指纹，指纹浏览器对本场景无价值。
+
+来源：正文解析、图片下载与 Markdown 清理部分改编自
+  jackwener/wechat-article-to-markdown (MIT)，Copyright (c) jackwener。
+  许可文本与改动清单见仓库根目录 NOTICE。
 """
 
 import copy

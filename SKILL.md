@@ -209,3 +209,9 @@ output/
 5. **样式对不上微信原文，先查 `content.html` 有没有生成**。删了它或回落到 md 渲染，
    绿色代码块、上标、逐行引用链接必然全丢。
 6. 自检 `⚠` 不能静默带过——要么修掉，要么在回报里写清楚哪里不对。
+
+## 来源
+
+抓取与 Markdown 转换部分源自 [jackwener/wechat-article-to-markdown](https://github.com/jackwener/wechat-article-to-markdown)（MIT）。
+本项目重写了抓取层（Camoufox → requests 直取），并新增 `content.html` 原始排版存档、单文件 HTML、A4 PDF、
+存档体检与留言并入。完整声明与上游许可文本见仓库根目录 `NOTICE`。
