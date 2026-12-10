@@ -10,6 +10,10 @@ Pure HTTP fetching — no browser, no login. About 3–6 seconds per article. La
 
 <sub>Python 3.9+ · Windows / macOS / Linux · No API key · No login</sub>
 
+[![Release](https://img.shields.io/github/v/release/SambooHe/Wechat-Articles-Save?color=0f766e)](https://github.com/SambooHe/Wechat-Articles-Save/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+
 </div>
 
 ---
@@ -43,6 +47,8 @@ So the tool saves a `content.html` alongside (the cleaned original body DOM) and
 Same tool, two install paths. **It works without any AI agent** — it's just a program.
 
 ### Option A: as a standalone program
+
+> **Just want it working?** Skip the Python setup and grab `wechat-save-gui.exe` from [Releases](https://github.com/SambooHe/Wechat-Articles-Save/releases/latest) — double-click and go.
 
 #### 1. One-line install
 
@@ -87,7 +93,7 @@ Output lands in `dist/`:
 
 | File | Size | Purpose |
 | --- | --- | --- |
-| `微信文章保存.exe` | ~15 MB | Double-click for the GUI |
+| `wechat-save-gui.exe` | ~15 MB | Double-click for the GUI |
 | `wechat-save.exe` | ~15 MB | Command line |
 
 Single file, no install, no Python required on the target machine — copy it to anyone.

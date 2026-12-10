@@ -6,7 +6,7 @@
     python packaging/build_exe.py cli      # 只打命令行版
 
 产物在 dist/ 下：
-    dist/微信文章保存(.exe)        图形界面，双击即用
+    dist/wechat-save-gui(.exe)    图形界面，双击即用
     dist/wechat-save(.exe)        命令行
 
 注意：PyInstaller 不能交叉编译，要出 Windows 的 exe 就得在 Windows 上打，
@@ -25,7 +25,8 @@ BUILD = ROOT / "build"
 TARGETS = {
     "gui": {
         "script": ROOT / "packaging" / "launcher_gui.py",
-        "name": "微信文章保存",
+        # 用 ASCII 名：GitHub Release 上传时非 ASCII 文件名会被吞成 default.exe
+        "name": "wechat-save-gui",
         "windowed": True,
     },
     "cli": {

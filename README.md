@@ -10,6 +10,10 @@
 
 <sub>Python 3.9+ · Windows / macOS / Linux · 无需 API Key · 无登录态</sub>
 
+[![Release](https://img.shields.io/github/v/release/SambooHe/Wechat-Articles-Save?color=0f766e)](https://github.com/SambooHe/Wechat-Articles-Save/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+
 </div>
 
 ---
@@ -43,6 +47,8 @@
 同一个工具两种装法。**不装 AI agent 也能用**，它就是个普通程序。
 
 ### 方式一：装成独立程序
+
+> **只想赶紧用？** 不想装 Python 环境，直接去 [Releases](https://github.com/SambooHe/Wechat-Articles-Save/releases/latest) 下 `wechat-save-gui.exe`，双击就能用。
 
 #### 1. 一行安装
 
@@ -87,14 +93,14 @@ python packaging/build_exe.py              # 在仓库根目录运行
 
 | 文件 | 大小 | 用途 |
 | --- | --- | --- |
-| `微信文章保存.exe` | 约 15 MB | 双击打开图形界面 |
+| `wechat-save-gui.exe` | 约 15 MB | 双击打开图形界面 |
 | `wechat-save.exe` | 约 15 MB | 命令行 |
 
 单文件、免安装、不需要 Python 环境，拷给别人就能用。
 
 **PyInstaller 不能交叉编译**——出 Windows 的 exe 得在 Windows 上打，macOS / Linux 同理。想给三个平台都出包，就各打一次。
 
-> 实测：Windows 上打包后 `微信文章保存.exe` 双击可用；`wechat-save.exe` 在 cmd 的 GBK 控制台下正常输出（emoji 会退化成 `?`，不影响功能）。
+> 实测：Windows 上打包后 `wechat-save-gui.exe` 双击可用；`wechat-save.exe` 在 cmd 的 GBK 控制台下正常输出（emoji 会退化成 `?`，不影响功能）。
 
 ### 方式二：作为 AI 技能（WorkBuddy / Claude Code）
 
