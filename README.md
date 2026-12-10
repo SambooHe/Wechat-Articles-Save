@@ -1,105 +1,242 @@
-# samboo-wechat-save
+<div align="center">
 
-把一篇微信公众号文章（`mp.weixin.qq.com/s/...`）一次存成三份：**单文件 HTML**、**A4 PDF**、**Markdown**，配图一并下载。
+# 微信公众号文章保存
 
-纯 HTTP 抓取，不启动浏览器，一篇 3～6 秒。
+把一篇公众号文章，一次存成三份：**单文件 HTML**、**A4 PDF**、**Markdown**。
+
+纯 HTTP 抓取，不开浏览器，一篇 3～6 秒。排版按微信原文渲染，不走 Markdown 中转。
+
+<sub>Python 3.9+ · Windows / macOS / Linux · 无需 API Key · 无登录态</sub>
+
+</div>
+
+---
 
 ## 三份文件各干什么
 
-| 格式 | 用途 |
+<img src="docs/formats.png" width="760" alt="三种输出格式的用途对比">
+
+| 格式 | 你会在什么时候用它 |
 | --- | --- |
-| `.html` | 单文件、图片 base64 内嵌、点击放大、深色模式——发微信、发邮件、拷到手机都能直接打开 |
-| `.pdf` | A4 打印版——手机阅读、正式转发 |
-| `.md` | 纯文本——喂 AI、进知识库、二次编辑 |
+| `.html` | 发给别人、发到手机上、存进笔记软件——**一个文件就是全部**，图片都在里面，断网也能看 |
+| `.pdf` | 转发、打印、归档。A4 版式，手机上随便哪个阅读器都能开 |
+| `.md` | 喂给 AI 做摘要、进知识库、自己再编辑。纯文本，没有样式包袱 |
 
-## 为什么不是简单的 HTML → Markdown
+默认三份一起出，不逐次问你。只要 md 就加 `--no-html`，不要 PDF 就加 `--no-pdf`。
 
-微信正文的排版**几乎全靠内联 `style`**：绿色斜体代码块、彩色标题药丸、上标引用标记、`<br>` 硬换行、逐行引用链接。一旦走 Markdown 中转，这些全部丢失——文件照样生成、大小也正常，不翻页看不出来。
+## 为什么不走「HTML → Markdown → HTML」
 
-所以抓取时另存一份 `content.html`（清洗后的原始正文 DOM），HTML/PDF 从这份渲染，不走 Markdown。`content.html` 不能删，删了就只能回落 md 渲染，样式必然失真。
+因为会**静默失真**。微信正文的排版几乎全靠内联 `style`——绿色代码块、彩色标题药丸、上标引用、`<br>` 硬换行、逐行引用链接。这些一旦经过 Markdown 中转全部丢失，而文件照样生成、大小也正常，你不翻页根本看不出来。
 
-脚本已自动处理的坑（详见 `references/troubleshooting.md`）：
+<img src="docs/fidelity.png" width="760" alt="走 Markdown 中转与用原始 DOM 渲染的差异">
 
-- `color-mix()` 背景 → 转 `rgba()`，否则无头打印判为无效值变灰块
-- `<sup>` / `<sub>` → 补 `convert_sup/sub`，否则 markdownify 直接丢标签
-- `<br>` 硬换行 → 去尾空格之前先转，否则多行压成一段
-- 行内代码跨行 → ≤40 字符加 `white-space:nowrap`，否则一个绿块被折成两段
-- 1×1 透明占位图 → 丢弃，不留远程链接
+所以本工具在抓取时另存一份 `content.html`（清洗后的原始正文 DOM），HTML / PDF 从这份渲染。**`content.html` 不要删**，删了就只能回落 Markdown，样式必然失真。
+
+## 处理流程
+
+<img src="docs/flow.png" width="700" alt="抓取、清洗、落盘、渲染的完整流程">
 
 ## 安装
 
-作为 WorkBuddy / Claude Code 技能使用，放到技能目录：
+### 1. 放进技能目录（WorkBuddy / Claude Code 等）
 
 ```bash
-git clone https://github.com/<you>/samboo-wechat-save.git ~/.workbuddy-ai/skills/samboo-wechat-save
+git clone https://github.com/SambooHe/Wechat-Articles-Save.git \
+  ~/.workbuddy-ai/skills/wechat-articles-save
 ```
 
-建独立 venv（推荐 `uv`）：
+Windows 上路径换成 `C:\Users\<你>\.workbuddy-ai\skills\wechat-articles-save`。
+
+> 不放技能目录也能用：脚本是独立的命令行工具，`python scripts/fetch_wx.py <url>` 直接跑。
+
+### 2. 建独立虚拟环境
+
+用 [uv](https://github.com/astral-sh/uv)（推荐，几秒装完）：
 
 ```bash
-uv venv "<skill>/.venv"
-uv pip install --python "<skill>/.venv/Scripts/python.exe" \
-  requests beautifulsoup4 markdownify markdown-it-py
+cd <skill>
+uv venv .venv
+
+# Windows
+uv pip install --python .venv/Scripts/python.exe requests beautifulsoup4 markdownify markdown-it-py
+
+# macOS / Linux
+uv pip install --python .venv/bin/python requests beautifulsoup4 markdownify markdown-it-py
 ```
 
-macOS / Linux 把 `.venv/Scripts/python.exe` 换成 `.venv/bin/python`。
+没有 uv 就用自带 venv：
 
-PDF 由本机 Edge / Chrome 无头打印，不需要额外安装。
+```bash
+python -m venv .venv
+.venv/Scripts/python.exe -m pip install requests beautifulsoup4 markdownify markdown-it-py   # Windows
+.venv/bin/python -m pip install requests beautifulsoup4 markdownify markdown-it-py           # macOS / Linux
+```
+
+### 3. 确认有一个 Chromium 内核浏览器
+
+PDF 靠它无头打印。Chrome / Edge / Chromium / Brave 任意一个即可，**脚本会自动探测三平台的常见安装位置和 PATH**，通常什么都不用配。
+
+找不到、或装在非常规位置时，用环境变量指定：
+
+```bash
+# Windows（cmd）
+set WX_PDF_BROWSER=C:\Program Files\Google\Chrome\Application\chrome.exe
+# Windows（PowerShell）
+$env:WX_PDF_BROWSER="C:\Program Files\Google\Chrome\Application\chrome.exe"
+# macOS / Linux
+export WX_PDF_BROWSER="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+```
+
+没有浏览器也能用，加 `--no-pdf` 跳过打印，md 和 html 不受影响。
+
+## 换到自己电脑上要改什么
+
+**不用改代码。** 仓库里没有硬编码的绝对路径，也没有任何账号、密钥、Cookie。
+
+| 你可能担心的 | 实际情况 |
+| --- | --- |
+| 绝对路径 | 全部用 `<skill>` 占位；脚本内部按 `__file__` 推算自己的位置 |
+| 虚拟环境位置 | 自动识别 `.venv/Lib/site-packages`（Windows）与 `.venv/lib/python*/site-packages`（macOS / Linux） |
+| 浏览器路径 | 三平台候选列表 + PATH 探测，可用 `WX_PDF_BROWSER` 覆盖 |
+| 代理 | 不写死。走 `http_proxy` / `https_proxy` 环境变量，不设就直连 |
+| 输出目录 | 默认当前目录下 `output/`，也可命令行指定 |
+| 账号 / 密钥 | 一个都不需要。抓的是公开文章页，不登录 |
 
 ## 用法
 
-**保存一篇文章**（一条命令出齐 md + html + pdf）：
+下面的 `$PY` 指你自己的解释器：
 
 ```bash
-"$PY" "<skill>/scripts/fetch_wx.py" "<微信文章URL>" [输出目录]
+# Windows
+PY=".venv/Scripts/python.exe"
+# macOS / Linux
+PY=".venv/bin/python"
 ```
 
-- 第二个参数省略时输出到 `<cwd>/output/`
+### 保存一篇文章（一条命令出齐三份）
+
+```bash
+"$PY" scripts/fetch_wx.py "https://mp.weixin.qq.com/s/xxxxxxxx" [输出目录]
+```
+
+- 省略输出目录时落到 `./output/`
 - `--no-html` 只出 md；`--no-pdf` 出 md + html
+- 退出码：0 成功，1 失败，2 参数或依赖有问题
 
-**只补生成 HTML/PDF**（历史文章、或手工改过 md 之后）：
+跑完会自动自检，有问题打 `⚠` 行：
 
-```bash
-"$PY" "<skill>/scripts/md2html.py" <md文件或文章目录> [--no-pdf]
+```
+[  1.8s] 第 1 次请求 HTTP 200，4128306 字符，1.8s，正文=有
+[  2.1s] ✅ 标题
+[  2.1s]    公众号名 | 2026-12-09 20:14:00
+[  2.1s]    正文 8421 字符，图片 12/12 张
+[  4.3s]    HTML 1620KB（内嵌图 12）
+[  6.1s]    PDF  2480KB
 ```
 
-**体检已存档的文章**（只读，不改文件）：
+### 只补生成 HTML / PDF
+
+历史文章、或手工改过 md 之后：
 
 ```bash
-"$PY" "<skill>/scripts/verify.py" <output 根目录或单篇目录>
+"$PY" scripts/md2html.py <md文件或文章目录> [--no-pdf]
 ```
 
-逐篇检查三份齐全、`content.html` 存在、HTML 走的是原始排版、无 color-mix 残留、图片全内嵌、上标没丢、PDF 不是空白。有问题退出码 1。
+给目录时转换该目录下所有 `.md`，一篇约 2 秒（含 PDF）。
 
-**并入读者留言**：
+### 体检已存档的文章（只读）
 
 ```bash
-"$PY" "<skill>/scripts/add_comments.py" <文章目录> <评论txt> [--images=a.gif|b.jpg] [--dry-run]
+"$PY" scripts/verify.py <output 根目录或单篇目录>
 ```
 
-把微信里看到的留言复制粘贴存成 txt，脚本整理成结构化留言（昵称 / 地区 / 时间 / 点赞 / 正文 / 作者回复 / 表情包），追加到 md 末尾的「## 读者留言」章节，并自动重生成 html + pdf。重复执行会替换旧章节，不会叠加。
+逐篇检查：三份是否齐全、`content.html` 是否存在、HTML 是否走原始排版、有无 color-mix 残留、图片是否全内嵌、上标有没有丢、PDF 是不是空白。有问题退出码 1。
+
+```
+✅ 某篇文章标题
+⚠ 另一篇文章
+    - 缺 PDF
+    - 有图片仍是远程链接（未内嵌）
+
+通过 1/2
+```
+
+### 并入读者留言
+
+```bash
+"$PY" scripts/add_comments.py <文章目录> <评论txt> [--images=a.gif|b.jpg] [--dry-run]
+```
+
+在微信里把留言复制粘贴存成 txt，脚本整理成结构化留言（昵称 / 地区 / 时间 / 点赞 / 正文 / 作者回复 / 表情包），追加到 md 末尾的「## 读者留言」，并自动重生成 html + pdf。重复执行会替换旧章节，不会叠加。先加 `--dry-run` 看解析对不对。
+
+解析靠「昵称 → 地区 → 时间 → [点赞] → 内容」这个三元组切分，微信复制出来就是这个结构，不要手工改格式。样例见 [`references/sample-comments.txt`](references/sample-comments.txt)。
 
 ## 产出结构
 
 ```
 output/
-└── <文章标题>/
-    ├── <文章标题>.html   ← 分享用
-    ├── <文章标题>.pdf    ← 手机看/转发用
-    ├── <文章标题>.md     ← 归档用
-    ├── content.html      ← 原始排版存档（HTML/PDF 的渲染源，勿删）
+└── 文章标题/
+    ├── 文章标题.html   ← 分享用（图片全内嵌）
+    ├── 文章标题.pdf    ← 手机看 / 转发用
+    ├── 文章标题.md     ← 归档用
+    ├── content.html    ← 原始排版存档（HTML/PDF 的渲染源，勿删）
     └── images/
         ├── img_001.png
-        └── ...
+        └── img_002.jpg
 ```
 
-## 关于评论区（实测结论）
+## 关于评论区
 
-**未登录拿不到。** 留言由 JS 异步加载，接口在无登录态时返回 `{"base_resp":{"ret":-3,"errmsg":"no session"}}`。带 cookie jar 先访问文章页再请求仍然 `no session`——服务器只种了 `rewardsn`，没有会话 cookie。
+**未登录拿不到。** 留言由 JS 异步加载，接口 `mp.weixin.qq.com/mp/appmsg_comment` 在无登录态时返回：
+
+```json
+{"base_resp":{"ret":-3,"errmsg":"no session","cookie_count":0}}
+```
+
+带 cookie jar 先访问文章页再请求，仍然 `no session`——服务器只种了 `rewardsn`，没有会话 cookie。
 
 **只能拿到作者精选放出的留言**，未精选的在服务端就不下发，这不是技术问题。
 
-所以本项目走「微信里复制 → `add_comments.py` 整理」这条路，零成本、可控，约 30 秒/篇。不抓包伪造登录态：PC 微信有证书校验，`uin`/`key` 有时效，维护成本高于收益。
+所以本工具走「微信里复制 → `add_comments.py` 整理」这条路：零成本、可控、约 30 秒一篇。不建议抓包伪造登录态——PC 微信有证书校验，`uin` / `key` 有时效，维护成本高于收益。
+
+## 常见问题
+
+<details>
+<summary><b>页面返回「未知错误」，只有 2KB 左右</b></summary>
+
+微信的拦截页，不是网络故障。三个硬前提：桌面版 Chrome UA（含 `MicroMessenger` 的手机 UA 一律被拦）、`Referer: https://mp.weixin.qq.com/`、能连通 mp.weixin.qq.com。脚本已内置 3 个桌面 UA 轮换，三个都失败才报错。
+
+</details>
+
+<details>
+<summary><b>PDF 没生成</b></summary>
+
+找不到 Chromium 内核浏览器，或打印超时（90 秒）。按上面第 3 步设 `WX_PDF_BROWSER`，或加 `--no-pdf` 先要 md + html。
+
+</details>
+
+<details>
+<summary><b>代码块变灰、上标丢了、「引用链接」挤成一段</b></summary>
+
+`content.html` 缺失，HTML 回落到了 Markdown 渲染。别删这个文件；已经删了就重新抓一次。
+
+</details>
+
+<details>
+<summary><b>图片没下载下来</b></summary>
+
+微信懒加载占位图只有 179 字节，脚本按 < 500 字节判为占位图并跳过。真失败会打 `⚠ 图片 N 下载失败`，不影响正文和其他图片。
+
+</details>
+
+<details>
+<summary><b>能不能批量抓？</b></summary>
+
+可以，一条命令一篇。文章页本身约 4MB（内联样式 + JS），这是速度下限，低于 3 秒不可能。
+
+</details>
+
+更多排查细节和实现原理见 [`references/troubleshooting.md`](references/troubleshooting.md)。
 
 ## 不适用范围
 
@@ -110,15 +247,20 @@ output/
 ## 文件说明
 
 ```
-SKILL.md                     技能说明（WorkBuddy / Claude Code 读取）
-scripts/fetch_wx.py          抓取 + 出 md/html/pdf
-scripts/md2html.py           从 md 或 content.html 补生成 html/pdf
-scripts/verify.py            存档体检
-scripts/add_comments.py      读者留言结构化并入
+SKILL.md                       技能说明（WorkBuddy / Claude Code 读取）
+scripts/fetch_wx.py            抓取 + 出 md / html / pdf
+scripts/md2html.py             从 md 或 content.html 补生成 html / pdf
+scripts/verify.py              存档体检（只读）
+scripts/add_comments.py        读者留言结构化并入
 references/troubleshooting.md  故障排查与排版失真的坑
-references/sample-comments.txt 留言解析样例
+references/sample-comments.txt 留言解析样例（虚构数据）
+docs/                          README 配图
 ```
 
-## 免责
+## 说明
 
-仅用于个人阅读与归档。请遵守微信公众平台的服务条款与原作者版权，不要用于批量转载或再发布。
+仅用于个人阅读与归档。请遵守微信公众平台服务条款与原作者版权，不要用于批量转载或再发布。抓取的是公开文章页，本项目不涉及任何登录凭据。
+
+## License
+
+MIT

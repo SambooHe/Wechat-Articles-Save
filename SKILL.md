@@ -1,18 +1,18 @@
 ---
-name: samboo-wechat-save
-description: 保存微信公众号文章（mp.weixin.qq.com）为三份可长期留存的文件——单文件 HTML（图片内嵌、点击放大、可跨设备分享）、PDF（A4 打印版）、Markdown（归档/喂 AI），配图同时下载到 images/。HTML/PDF 按微信原始排版渲染（绿色代码块、彩色标题、上标引用、逐行引用链接都保真），不走 Markdown 中转。当 Samboo 给出公众号文章链接并要求保存文章、存档、转 Markdown、提取正文、下载配图，或要求"要能分享/发到手机上的版本"时使用。关键词：微信文章、公众号、保存文章、文章存档、转 markdown、html、pdf、单文件、分享、排版、样式、保真。
-version: "1.2.0"
-author: Samboo
+name: wechat-articles-save
+description: 保存微信公众号文章（mp.weixin.qq.com）为三份可长期留存的文件——单文件 HTML（图片内嵌、点击放大、可跨设备分享）、PDF（A4 打印版）、Markdown（归档/喂 AI），配图同时下载到 images/。HTML/PDF 按微信原始排版渲染（绿色代码块、彩色标题、上标引用、逐行引用链接都保真），不走 Markdown 中转。当用户给出公众号文章链接并要求保存文章、存档、转 Markdown、提取正文、下载配图，或要求"要能分享/发到手机上的版本"时使用。关键词：微信文章、公众号、保存文章、文章存档、转 markdown、html、pdf、单文件、分享、排版、样式、保真。
+version: "1.3.0"
+author: SambooHe
 agent_created: true
 ---
 
-# Samboo 的微信公众号文章保存
+# 微信公众号文章保存
 
 把一篇公众号文章存成三份，一次到位，不需要二次处理。纯 HTTP 抓取，不启动浏览器，3～6 秒一篇。
 
 ## 固定约定：每篇都出三份，不用问
 
-Samboo 2026-12-09 确认的工作方式：Markdown 只适合本机阅读，分享和跨设备要单文件。因此默认一次产出：
+Markdown 只适合本机阅读，分享和跨设备要单文件。因此默认一次产出：
 
 | 格式 | 用途 |
 | --- | --- |
@@ -20,7 +20,7 @@ Samboo 2026-12-09 确认的工作方式：Markdown 只适合本机阅读，分�
 | `.pdf` | A4 打印版——手机阅读、正式转发 |
 | `.md` | 纯文本——喂 AI、进知识库、二次编辑 |
 
-不省略、不逐次征求确认。只有 Samboo 明确说"只要 md"或"不用 PDF"时才用 `--no-html` / `--no-pdf` 关掉。
+不省略、不逐次征求确认。只有用户明确说"只要 md"或"不用 PDF"时才用 `--no-html` / `--no-pdf` 关掉。
 
 ## 何时使用
 
@@ -40,13 +40,16 @@ Samboo 2026-12-09 确认的工作方式：Markdown 只适合本机阅读，分�
 <skill>/.venv/bin/python             # macOS / Linux
 ```
 
-`<skill>` 指本技能所在目录，例如 `~/.workbuddy-ai/skills/samboo-wechat-save`。
+`<skill>` 指本技能所在目录，例如 `~/.workbuddy-ai/skills/wechat-articles-save`。
 
 依赖：requests、beautifulsoup4、markdownify、markdown-it-py。换机器时重建：
 
 ```bash
 uv venv "<skill>/.venv"
+# Windows
 uv pip install --python "<skill>/.venv/Scripts/python.exe" requests beautifulsoup4 markdownify markdown-it-py
+# macOS / Linux
+uv pip install --python "<skill>/.venv/bin/python" requests beautifulsoup4 markdownify markdown-it-py
 ```
 
 PDF 由本机 Edge/Chrome 无头打印，无需额外安装。
@@ -121,7 +124,7 @@ PY="<skill>/.venv/Scripts/python.exe"
 
 不要尝试抓包伪造登录态：PC 微信有证书校验，`uin`/`key` 有时效，维护成本高于收益。
 
-## 排版保真（2026-12-09 定，Samboo 逐项验收过）
+## 排版保真（已逐项验收）
 
 微信正文的排版**几乎全靠内联 `style`**：绿色斜体代码块、彩色标题药丸、上标引用标记、
 `<br>` 硬换行、逐行引用链接。**一旦走 Markdown 中转，这些全部丢失**——文件照样生成、
@@ -147,12 +150,12 @@ PY="<skill>/.venv/Scripts/python.exe"
 **每次产出后自动自检**（`fetch_wx.py` 末尾打印，有问题是 `⚠` 行）：color-mix 残留、
 图片未内嵌、上标丢失、PDF 缺失或过小。
 
-**人工抽检**（Samboo 明确指过这几处，改完必看）：把 PDF 转图，翻到有代码块和
+**人工抽检**（改完必看这几处）：把 PDF 转图，翻到有代码块和
 "引用链接"的页，确认四件事——绿色代码块是浅绿底不是灰底、代码块没被拆成两段、
 `[1]`~`[6]` 是上标、引用链接一条一行。
 
 ```bash
-"$PY" -c "import pymupdf;d=pymupdf.open(r'<pdf>');[d[i].get_pixmap(dpi=110).save(rf'C:/tmp/p{i}.png') for i in range(d.page_count)]"
+"$PY" -c "import pymupdf;d=pymupdf.open(r'<pdf>');[d[i].get_pixmap(dpi=110).save(rf'p{i}.png') for i in range(d.page_count)]"
 ```
 
 深色模式：把 HTML 里的 `@media (prefers-color-scheme: dark)` 换成 `@media all`
@@ -184,7 +187,7 @@ output/
 ## 工作流程
 
 1. 校验 URL 形如 `https://mp.weixin.qq.com/s/...`，不是就先要正确链接。
-2. 确定输出目录。Samboo 没说就放工作区 `output/` 下。
+2. 确定输出目录。用户没说就放工作区 `output/` 下。
 3. 执行 `fetch_wx.py`，一条命令出齐三份。
 4. 看末尾自检：出现 `⚠` 行就照着上面「排版保真」排查，不要跳过不提。
 5. 核对三份是否都在、大小是否合理。缺 PDF 通常是找不到浏览器，要如实说明。
@@ -201,7 +204,7 @@ output/
 
 1. **每篇默认三份（md + html + pdf），不省略、不询问。**
 2. 正文必须来自实际抓取结果。抓取失败就报失败，绝不根据标题推测或补写内容。
-3. 三份里任何一份没生成成功，都要在回报里明说，不能让 Samboo 以为齐了。
+3. 三份里任何一份没生成成功，都要在回报里明说，不能让用户以为齐了。
 4. 不为了"跑通"而降低抓取标准（例如拿手机 UA 硬撞、跳过图片下载）。
 5. **样式对不上微信原文，先查 `content.html` 有没有生成**。删了它或回落到 md 渲染，
    绿色代码块、上标、逐行引用链接必然全丢。

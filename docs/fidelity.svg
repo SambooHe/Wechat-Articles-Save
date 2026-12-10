@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="330" viewBox="0 0 760 330">
+  <defs>
+    <marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#9aa6b2"/>
+    </marker>
+  </defs>
+  <style>
+    .t{font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;}
+    .h{font-size:14px;font-weight:700;}
+    .li{font-size:12.5px;fill:#4a5a67;}
+  </style>
+
+  <!-- 左：Markdown 中转 -->
+  <rect x="30" y="24" width="330" height="270" rx="12" fill="#fdf7f7" stroke="#eccfcf" stroke-width="1.4"/>
+  <rect x="30" y="24" width="330" height="46" rx="12" fill="#f6dede"/>
+  <rect x="30" y="52" width="330" height="18" fill="#f6dede"/>
+  <text class="t h" x="52" y="53" fill="#a32b2b">走 Markdown 中转</text>
+
+  <text class="t" x="52" y="102" font-size="13" fill="#a32b2b">×</text>
+  <text class="t li" x="72" y="102">绿色代码块变灰底</text>
+  <text class="t" x="52" y="132" font-size="13" fill="#a32b2b">×</text>
+  <text class="t li" x="72" y="132">上标 [1] 变普通文字</text>
+  <text class="t" x="52" y="162" font-size="13" fill="#a32b2b">×</text>
+  <text class="t li" x="72" y="162">逐行引用链接压成一整段</text>
+  <text class="t" x="52" y="192" font-size="13" fill="#a32b2b">×</text>
+  <text class="t li" x="72" y="192">彩色标题药丸丢失</text>
+  <text class="t" x="52" y="222" font-size="13" fill="#a32b2b">×</text>
+  <text class="t li" x="72" y="222">深色模式下字压底看不清</text>
+
+  <text class="t" x="52" y="262" font-size="12" fill="#a32b2b">文件照样生成、大小也正常，不翻页看不出来</text>
+
+  <!-- 箭头 -->
+  <line x1="366" y1="159" x2="392" y2="159" stroke="#9aa6b2" stroke-width="1.6" marker-end="url(#ar2)"/>
+
+  <!-- 右：content.html 直渲 -->
+  <rect x="398" y="24" width="332" height="270" rx="12" fill="#f4faf8" stroke="#bfdcd5" stroke-width="1.4"/>
+  <rect x="398" y="24" width="332" height="46" rx="12" fill="#d9efe9"/>
+  <rect x="398" y="52" width="332" height="18" fill="#d9efe9"/>
+  <text class="t h" x="420" y="53" fill="#0b5f58">用 content.html 直渲</text>
+
+  <text class="t" x="420" y="102" font-size="13" fill="#0b5f58">✓</text>
+  <text class="t li" x="440" y="102">浅绿代码块原样保留</text>
+  <text class="t" x="420" y="132" font-size="13" fill="#0b5f58">✓</text>
+  <text class="t li" x="440" y="132">上标 &lt;sup&gt; 不丢</text>
+  <text class="t" x="420" y="162" font-size="13" fill="#0b5f58">✓</text>
+  <text class="t li" x="440" y="162">引用链接一条一行</text>
+  <text class="t" x="420" y="192" font-size="13" fill="#0b5f58">✓</text>
+  <text class="t li" x="440" y="192">彩色标题药丸照旧</text>
+  <text class="t" x="420" y="222" font-size="13" fill="#0b5f58">✓</text>
+  <text class="t li" x="440" y="222">深色模式自动换色</text>
+
+  <text class="t" x="420" y="262" font-size="12" fill="#0b5f58">代价：多存一份 content.html，不能删</text>
+</svg>

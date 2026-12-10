@@ -1,8 +1,9 @@
 #!/usr/bin/env python
-"""Samboo 的微信公众号文章保存 —— Markdown 转单文件 HTML（图片 base64 内嵌）+ PDF。
+"""微信公众号文章保存 —— Markdown 转单文件 HTML（图片 base64 内嵌）+ PDF。
 
 用法：
-    <skill>/.venv/Scripts/python.exe md2html.py <md文件或目录> [--no-pdf]
+    <skill>/.venv/Scripts/python.exe md2html.py <md文件或目录> [--no-pdf]   # Windows
+    <skill>/.venv/bin/python md2html.py <md文件或目录> [--no-pdf]           # macOS / Linux
 
   - 输入目录时，转换该目录下所有 .md（不递归）
   - HTML 与 md 同目录同名，图片全部内嵌，单个 .html 文件即可跨设备查看/分享
@@ -23,13 +24,23 @@ from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 
-for _sp in (
-    SKILL_DIR / ".venv" / "Lib" / "site-packages",
-    Path(os.path.expandvars(r"%APPDATA%\uv\tools\wechat-article-to-markdown\Lib\site-packages")),
-):
-    if _sp.exists():
-        sys.path.insert(0, str(_sp))
-        break
+
+def venv_site_dirs(skill_dir: Path):
+    """技能自带 .venv 的 site-packages 候选路径（Windows 与 POSIX 结构不同）。"""
+    v = skill_dir / ".venv"
+    cands = [v / "Lib" / "site-packages"]                 # Windows
+    cands += sorted(v.glob("lib/python*/site-packages"))  # macOS / Linux
+    return [d for d in cands if d.exists()]
+
+
+def python_hint(skill_dir: Path) -> str:
+    v = skill_dir / ".venv"
+    exe = v / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    return str(exe)
+
+
+for _sp in venv_site_dirs(SKILL_DIR):
+    sys.path.insert(0, str(_sp))
 
 try:
     import markdown_it
@@ -38,15 +49,40 @@ except ImportError:  # 交给调用方判断，不要在 import 阶段退出进�
 
 HINT = (
     "缺少 markdown-it-py，请用技能自带解释器运行：\n"
-    f"  {SKILL_DIR / '.venv' / 'Scripts' / 'python.exe'}"
+    f"  {python_hint(SKILL_DIR)}"
 )
 
-BROWSERS = [
-    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-    r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
-    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
-    r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
-]
+# PDF 打印需要本机 Chromium 内核浏览器。按平台列出常见安装位置；
+# 也可以用环境变量 WX_PDF_BROWSER 直接指定可执行文件路径。
+BROWSER_CANDIDATES = {
+    "nt": [
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe",
+    ],
+    "posix": [
+        # macOS
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+        "/Applications/Chromium.app/Contents/MacOS/Chromium",
+        "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+        # Linux
+        "/usr/bin/google-chrome",
+        "/usr/bin/google-chrome-stable",
+        "/usr/bin/chromium",
+        "/usr/bin/chromium-browser",
+        "/usr/bin/microsoft-edge",
+        "/snap/bin/chromium",
+    ],
+}
+
+# PATH 里可能出现的可执行文件名
+BROWSER_NAMES = (
+    "msedge", "chrome", "google-chrome", "google-chrome-stable",
+    "chromium", "chromium-browser", "microsoft-edge", "brave-browser",
+)
 
 # add_comments.py 追加的留言章节标记，原始 DOM 里没有，需要单独渲染
 COMMENTS_MARK = "## 读者留言"
@@ -291,10 +327,16 @@ def convert(md_path: Path, want_pdf: bool = True):
 
 
 def find_browser():
-    for b in BROWSERS:
+    """找可用的 Chromium 内核浏览器。WX_PDF_BROWSER 优先。"""
+    env = os.environ.get("WX_PDF_BROWSER", "").strip().strip('"')
+    if env:
+        return env if Path(env).exists() or shutil.which(env) else None
+
+    key = "nt" if os.name == "nt" else "posix"
+    for b in BROWSER_CANDIDATES[key]:
         if Path(b).exists():
             return b
-    for name in ("msedge", "chrome"):
+    for name in BROWSER_NAMES:
         p = shutil.which(name)
         if p:
             return p
@@ -313,9 +355,8 @@ def make_pdf(html_path: Path):
             pass
 
     with tempfile.TemporaryDirectory(prefix="wxpdf_") as tmp:
-        cmd = [
+        base = [
             exe,
-            "--headless=new",
             "--disable-gpu",
             "--no-first-run",
             "--no-pdf-header-footer",
@@ -324,11 +365,15 @@ def make_pdf(html_path: Path):
             f"--print-to-pdf={pdf_path}",
             html_path.as_uri(),
         ]
-        try:
-            subprocess.run(cmd, timeout=90, capture_output=True)
-        except subprocess.TimeoutExpired:
-            return None
-    return pdf_path if pdf_path.exists() and pdf_path.stat().st_size > 1000 else None
+        # 新版 Chrome/Edge 用 --headless=new；老版本只认 --headless
+        for mode in ("--headless=new", "--headless"):
+            try:
+                subprocess.run([base[0], mode, *base[1:]], timeout=90, capture_output=True)
+            except subprocess.TimeoutExpired:
+                return None
+            if pdf_path.exists() and pdf_path.stat().st_size > 1000:
+                return pdf_path
+    return None
 
 
 def main() -> int:

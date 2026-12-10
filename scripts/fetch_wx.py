@@ -1,18 +1,19 @@
 #!/usr/bin/env python
-"""Samboo 的微信公众号文章保存 —— 抓取（纯 HTTP，不启动浏览器）。
+"""微信公众号文章保存 —— 抓取（纯 HTTP，不启动浏览器）。
 
 用法：
-    <skill>/.venv/Scripts/python.exe fetch_wx.py "<微信文章URL>" [输出目录]
+    <skill>/.venv/Scripts/python.exe fetch_wx.py "<微信文章URL>" [输出目录]   # Windows
+    <skill>/.venv/bin/python fetch_wx.py "<微信文章URL>" [输出目录]           # macOS / Linux
 
 说明：
   - 直接 GET 页面（桌面版 Chrome UA），校验 #js_content 后解析
   - 一次产出三份：md + html（图片内嵌）+ pdf
   - 常态 3~6 秒完成；退出码 0 成功，1 失败（失败时不写半成品）
 
-为什么不用 Camoufox（原 skill 的做法）：
-  2026-12-09 实测，浏览器 8 秒起得来，但 Playwright 的 new_page() 永久挂起
-  （100 秒硬超时仍未返回），原 CLI 没有超时保护，整条链路卡死 6 分钟。
-  而 requests 带桌面 UA 直取 4MB 页面只需 1~5 秒。指纹浏览器对本场景无价值。
+为什么不用浏览器（Playwright / Camoufox 之类）：
+  实测浏览器 8 秒才起得来，且 new_page() 可能永久挂起（100 秒硬超时仍未返回），
+  没有超时保护就会卡死整条链路。而 requests 带桌面 UA 直取 4MB 页面只需 1~5 秒。
+  微信拦的是 UA 和 Referer，不是浏览器指纹，指纹浏览器对本场景无价值。
 """
 
 import copy
@@ -26,14 +27,24 @@ from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 
-# 依赖解析：优先技能自带 .venv，其次原 wechat-article-to-markdown 的 uv tool venv
-for _sp in (
-    SKILL_DIR / ".venv" / "Lib" / "site-packages",
-    Path(os.path.expandvars(r"%APPDATA%\uv\tools\wechat-article-to-markdown\Lib\site-packages")),
-):
-    if _sp.exists():
-        sys.path.insert(0, str(_sp))
-        break
+
+def venv_site_dirs(skill_dir: Path):
+    """技能自带 .venv 的 site-packages 候选路径（Windows 与 POSIX 结构不同）。"""
+    v = skill_dir / ".venv"
+    cands = [v / "Lib" / "site-packages"]                 # Windows
+    cands += sorted(v.glob("lib/python*/site-packages"))  # macOS / Linux
+    return [d for d in cands if d.exists()]
+
+
+def python_hint(skill_dir: Path) -> str:
+    v = skill_dir / ".venv"
+    exe = v / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    return str(exe)
+
+
+# 依赖解析：优先技能自带 .venv（不依赖调用方用哪个解释器启动）
+for _sp in venv_site_dirs(SKILL_DIR):
+    sys.path.insert(0, str(_sp))
 
 T0 = time.time()
 
@@ -49,7 +60,7 @@ try:
 except Exception as e:  # noqa: BLE001
     print(f"依赖导入失败：{e}", file=sys.stderr)
     print("请用技能自带解释器运行：", file=sys.stderr)
-    print(f"  {SKILL_DIR / '.venv' / 'Scripts' / 'python.exe'}", file=sys.stderr)
+    print(f"  {python_hint(SKILL_DIR)}", file=sys.stderr)
     sys.exit(2)
 
 
@@ -389,7 +400,7 @@ def main() -> int:
         html = fetch_html(url)
     except Exception as e:  # noqa: BLE001
         print(f"❌ 直取失败：{e}", file=sys.stderr)
-        print("   可改用 Camoufox 通道（较慢）：scripts/run.py", file=sys.stderr)
+        print("   排查顺序见 references/troubleshooting.md", file=sys.stderr)
         return 1
 
     soup = BeautifulSoup(html, "html.parser")

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="232" viewBox="0 0 760 232">
+
+  <!-- HTML -->
+  <rect x="40" y="26" width="216" height="180" rx="12" fill="#ffffff" stroke="#dbe4e8" stroke-width="1.4"/>
+  <path d="M40,38 a12,12 0 0 1 12,-12 h192 a12,12 0 0 1 12,12 v0 h-216 z" fill="#0f766e"/>
+  <text x="62" y="74" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="16" font-weight="700" fill="#12303a">单文件 HTML</text>
+  <text x="62" y="96" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.5" fill="#8a97a3">SHARE</text>
+  <circle cx="70" cy="120" r="3" fill="#0f766e"/>
+  <text x="84" y="124" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.5" fill="#4a5a67">图片 base64 内嵌</text>
+  <circle cx="70" cy="146" r="3" fill="#0f766e"/>
+  <text x="84" y="150" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.5" fill="#4a5a67">点击放大 + 深色模式</text>
+  <circle cx="70" cy="172" r="3" fill="#0f766e"/>
+  <text x="84" y="176" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.5" fill="#4a5a67">发微信 / 邮件 / 拷手机都能开</text>
+
+  <!-- PDF -->
+  <rect x="272" y="26" width="216" height="180" rx="12" fill="#ffffff" stroke="#dbe4e8" stroke-width="1.4"/>
+  <path d="M272,38 a12,12 0 0 1 12,-12 h192 a12,12 0 0 1 12,12 v0 h-216 z" fill="#1d4ed8"/>
+  <text x="294" y="74" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="16" font-weight="700" fill="#12303a">PDF（A4）</text>
+  <text x="294" y="96" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.5" fill="#8a97a3">READ &amp; FORWARD</text>
+  <circle cx="302" cy="120" r="3" fill="#1d4ed8"/>
+  <text x="316" y="124" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.5" fill="#4a5a67">手机阅读不挑软件</text>
+  <circle cx="302" cy="146" r="3" fill="#1d4ed8"/>
+  <text x="316" y="150" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.5" fill="#4a5a67">正式转发、打印存档</text>
+  <circle cx="302" cy="172" r="3" fill="#1d4ed8"/>
+  <text x="316" y="176" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.5" fill="#4a5a67">无头浏览器直出</text>
+
+  <!-- MD -->
+  <rect x="504" y="26" width="216" height="180" rx="12" fill="#ffffff" stroke="#dbe4e8" stroke-width="1.4"/>
+  <path d="M504,38 a12,12 0 0 1 12,-12 h192 a12,12 0 0 1 12,12 v0 h-216 z" fill="#7c3aed"/>
+  <text x="526" y="74" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="16" font-weight="700" fill="#12303a">Markdown</text>
+  <text x="526" y="96" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="11.5" fill="#8a97a3">ARCHIVE &amp; FEED AI</text>
+  <circle cx="534" cy="120" r="3" fill="#7c3aed"/>
+  <text x="548" y="124" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.5" fill="#4a5a67">纯文本，无样式负担</text>
+  <circle cx="534" cy="146" r="3" fill="#7c3aed"/>
+  <text x="548" y="150" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.5" fill="#4a5a67">进知识库、二次编辑</text>
+  <circle cx="534" cy="172" r="3" fill="#7c3aed"/>
+  <text x="548" y="176" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.5" fill="#4a5a67">喂给 AI 做摘要</text>
+</svg>

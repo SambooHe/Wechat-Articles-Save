@@ -10,7 +10,7 @@
 | --- | --- |
 | User-Agent | 桌面版 Chrome。手机 UA（含 `MicroMessenger`）和无 UA 一律被拦 |
 | Referer | `https://mp.weixin.qq.com/` |
-| 网络 | 走系统代理（本机为 `http://127.0.0.1:44680`，requests 自动读 `http_proxy`） |
+| 网络 | 能直连 mp.weixin.qq.com；若本机需代理，`requests` 会自动读 `http_proxy` / `https_proxy` 环境变量 |
 
 `fetch_wx.py` 已内置 3 个桌面 UA 轮换，三个都失败才会报错。
 
@@ -27,9 +27,18 @@
 
 ### 4. PDF 没生成
 
-- 原因：找不到 Edge/Chrome，或打印超时（90 秒）
-- 检查：`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe` 是否存在
-- 影响：只有 PDF 缺失，md 和 html 正常
+- 原因：找不到 Chromium 内核浏览器，或打印超时（90 秒）
+- 检查：确认装了 Chrome / Edge / Chromium 之一，或直接指定路径
+
+  ```bash
+  # Windows
+  set WX_PDF_BROWSER=C:\Program Files\Google\Chrome\Application\chrome.exe
+  # macOS / Linux
+  export WX_PDF_BROWSER="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+  ```
+
+  脚本会自动探测 Windows / macOS / Linux 的常见安装位置和 PATH。
+- 影响：只有 PDF 缺失，md 和 html 正常。加 `--no-pdf` 可以主动跳过这一步。
 
 ## 二、性能基线（2026-12-09 实测）
 
@@ -44,9 +53,9 @@
 
 微信文章页本身约 4MB（内联样式＋JS），这是下限。低于 3 秒不可能。
 
-## 三、为什么弃用浏览器方案（Camoufox）
+## 三、为什么弃用浏览器方案（Camoufox / Playwright）
 
-原 `wechat-article-to-markdown` 走 Camoufox（Playwright + 反检测 Firefox），2026-12-09 起在本机彻底不可用：
+早期版本走 Camoufox（Playwright + 反检测 Firefox），实测不可用：
 
 ```
 [  8.1s] launched            ← 浏览器起来了（进程 205MB 内存）
@@ -74,15 +83,15 @@
 - **PDF 转图**：`pymupdf`（`uv pip install pymupdf`），读页数、导图、抽文本
 - **真实移动视口**：Chromium 的 `--window-size` 在 `headless=new` 下**不生效**，直接截图会误判为"溢出"。要用 CDP：
   ```
-  msedge --headless=new --remote-debugging-port=9333 --user-data-dir=<tmp> about:blank
+  <浏览器> --headless=new --remote-debugging-port=9333 --user-data-dir=<tmp> about:blank
   → Emulation.setDeviceMetricsOverride(width=390, height=900, mobile=true)
   → Runtime.evaluate: document.documentElement.scrollWidth
   ```
   依赖 `websocket-client`。
 
-## 六、排版保真的三个坑（2026-12-09 修）
+## 六、排版保真的三个坑（实测修）
 
-Samboo 反馈：绿色代码块变成灰块、上标丢了、"引用链接"六行压成一段。根因同一个——
+实测反馈：绿色代码块变成灰块、上标丢了、"引用链接"六行压成一段。根因同一个——
 HTML/PDF 原来是从 Markdown 重新渲染的，微信的内联样式在 md 中转时全丢。
 
 **修法**：抓取时另存 `content.html`（清洗后的原始 DOM），`md2html.py` 优先用它渲染；
@@ -104,7 +113,10 @@ HTML/PDF 原来是从 Markdown 重新渲染的，微信的内联样式在 md 中
 2. 重建环境：
    ```bash
    uv venv "<skill>/.venv"
+   # Windows
    uv pip install --python "<skill>/.venv/Scripts/python.exe" requests beautifulsoup4 markdownify markdown-it-py
+   # macOS / Linux
+   uv pip install --python "<skill>/.venv/bin/python" requests beautifulsoup4 markdownify markdown-it-py
    ```
-3. 确认 Edge 或 Chrome 存在（PDF 需要）
+3. 确认 Chrome / Edge / Chromium 至少有一个（PDF 需要，没有就加 `--no-pdf`）
 4. 跑一篇测试，确认三份齐全

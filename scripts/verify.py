@@ -1,8 +1,9 @@
 #!/usr/bin/env python
-"""Samboo 的微信公众号文章保存 —— 存档体检。
+"""微信公众号文章保存 —— 存档体检。
 
 用法：
-    <skill>/.venv/Scripts/python.exe verify.py <文章目录或 output 根目录>
+    <skill>/.venv/Scripts/python.exe verify.py <文章目录或 output 根目录>   # Windows
+    <skill>/.venv/bin/python verify.py <文章目录或 output 根目录>           # macOS / Linux
 
 逐个检查每篇文章目录是否三份齐全、排版是否失真（color-mix 残留、图片未内嵌、
 上标丢失、PDF 过小）。只读，不改任何文件。有问题时退出码 1。

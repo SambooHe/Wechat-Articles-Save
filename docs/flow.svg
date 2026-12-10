@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="672" viewBox="0 0 760 672">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#9aa6b2"/>
+    </marker>
+  </defs>
+
+  <!-- 输入 -->
+  <rect x="40" y="18" width="680" height="50" rx="25" fill="#eef4f5" stroke="#c9d9dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <text x="380" y="49" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Noto Sans SC,sans-serif" font-size="12.5" fill="#5b6b78">https://mp.weixin.qq.com/s/xxxxxxxx</text>
+
+  <line x1="380" y1="68" x2="380" y2="88" stroke="#9aa6b2" stroke-width="1.6"/><polygon points="374,87 386,87 380,95" fill="#9aa6b2"/>
+
+  <!-- 1 抓取 -->
+  <rect x="40" y="96" width="680" height="82" rx="10" fill="#f8fbfb" stroke="#d8e3e6" stroke-width="1.4"/>
+  <circle cx="72" cy="126" r="13" fill="#0f766e"/>
+  <text x="72" y="131" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13" font-weight="700" fill="#ffffff">1</text>
+  <text x="96" y="131" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="15" font-weight="700" fill="#12303a">抓取页面</text>
+  <text x="96" y="155" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.5" fill="#5b6b78">requests 直取 + 桌面 UA + Referer，3 个 UA 轮换，1～5 秒拿到约 4MB 页面</text>
+
+  <line x1="380" y1="178" x2="380" y2="196" stroke="#9aa6b2" stroke-width="1.6"/><polygon points="374,195 386,195 380,203" fill="#9aa6b2"/>
+
+  <!-- 2 解析清洗 -->
+  <rect x="40" y="204" width="680" height="94" rx="10" fill="#f8fbfb" stroke="#d8e3e6" stroke-width="1.4"/>
+  <circle cx="72" cy="234" r="13" fill="#0f766e"/>
+  <text x="72" y="239" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13" font-weight="700" fill="#ffffff">2</text>
+  <text x="96" y="239" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="15" font-weight="700" fill="#12303a">解析与清洗</text>
+  <text x="96" y="263" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.5" fill="#5b6b78">取 #js_content 正文 · 修 data-src 懒加载图 · 去广告 / 二维码 / 奖励区</text>
+  <text x="96" y="283" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.5" fill="#5b6b78">color-mix() → rgba() · 深灰正文色与品牌绿 → 主题变量 · 行内 code 不断行</text>
+
+  <line x1="380" y1="298" x2="380" y2="316" stroke="#9aa6b2" stroke-width="1.6"/><polygon points="374,315 386,315 380,323" fill="#9aa6b2"/>
+
+  <!-- 3 落盘 -->
+  <rect x="40" y="324" width="212" height="62" rx="9" fill="#ffffff" stroke="#cfdde0" stroke-width="1.4"/>
+  <text x="60" y="350" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.5" font-weight="700" fill="#12303a">content.html</text>
+  <text x="60" y="370" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12" fill="#6b7280">原始排版存档（渲染源）</text>
+
+  <rect x="272" y="324" width="196" height="62" rx="9" fill="#ffffff" stroke="#cfdde0" stroke-width="1.4"/>
+  <text x="292" y="350" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.5" font-weight="700" fill="#12303a">images/</text>
+  <text x="292" y="370" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12" fill="#6b7280">配图本地化</text>
+
+  <rect x="488" y="324" width="232" height="62" rx="9" fill="#ffffff" stroke="#cfdde0" stroke-width="1.4"/>
+  <text x="508" y="350" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.5" font-weight="700" fill="#12303a">.md</text>
+  <text x="508" y="370" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12" fill="#6b7280">纯文本归档，无样式负担</text>
+
+  <line x1="380" y1="386" x2="380" y2="404" stroke="#9aa6b2" stroke-width="1.6"/><polygon points="374,403 386,403 380,411" fill="#9aa6b2"/>
+
+  <!-- 4 渲染 -->
+  <rect x="40" y="412" width="680" height="84" rx="10" fill="#f8fbfb" stroke="#d8e3e6" stroke-width="1.4"/>
+  <circle cx="72" cy="442" r="13" fill="#0f766e"/>
+  <text x="72" y="447" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13" font-weight="700" fill="#ffffff">3</text>
+  <text x="96" y="447" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="15" font-weight="700" fill="#12303a">渲染输出</text>
+  <text x="96" y="471" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.5" fill="#5b6b78">md2html.py 优先读 content.html 渲染（不走 Markdown 中转）</text>
+  <text x="96" y="489" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.5" fill="#5b6b78">图片转 base64 内嵌 → 单文件 HTML；本机 Chrome / Edge 无头打印 → A4 PDF</text>
+
+  <line x1="380" y1="496" x2="380" y2="514" stroke="#9aa6b2" stroke-width="1.6"/><polygon points="374,513 386,513 380,521" fill="#9aa6b2"/>
+
+  <!-- 产出 -->
+  <rect x="40" y="522" width="330" height="62" rx="9" fill="#f0f8f6" stroke="#bcd9d3" stroke-width="1.4"/>
+  <text x="60" y="548" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.5" font-weight="700" fill="#12303a">文章.html</text>
+  <text x="60" y="568" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12" fill="#6b7280">单文件 · 可离线 · 点击放大 · 深色模式</text>
+
+  <rect x="390" y="522" width="330" height="62" rx="9" fill="#f0f8f6" stroke="#bcd9d3" stroke-width="1.4"/>
+  <text x="410" y="548" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="13.5" font-weight="700" fill="#12303a">文章.pdf</text>
+  <text x="410" y="568" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12" fill="#6b7280">A4 打印版 · 手机阅读 · 正式转发</text>
+
+  <!-- 自检 -->
+  <rect x="40" y="606" width="680" height="48" rx="9" fill="#fdf6ec" stroke="#f0dcb8" stroke-width="1.4"/>
+  <text x="60" y="628" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.5" font-weight="700" fill="#9a6212">自检</text>
+  <text x="104" y="628" font-family="Microsoft YaHei,PingFang SC,sans-serif" font-size="12.5" fill="#8a6a3a">color-mix 残留 · 图片未内嵌 · 上标丢失 · PDF 空白 —— 有问题打 ⚠，不静默通过</text>
+</svg>
