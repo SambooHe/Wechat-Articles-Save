@@ -54,6 +54,13 @@ uv pip install --python "<skill>/.venv/bin/python" requests beautifulsoup4 markd
 
 PDF 由本机 Edge/Chrome 无头打印，无需额外安装。
 
+已经 `pip install` 过这个包的话，直接用 `wechat-save` 命令，效果完全一样，不用管 venv：
+
+```bash
+wechat-save "<微信文章URL>" [输出目录]
+wechat-save gui        # 图形界面
+```
+
 ## 怎么跑
 
 **保存一篇文章**：
@@ -62,6 +69,9 @@ PDF 由本机 Edge/Chrome 无头打印，无需额外安装。
 PY="<skill>/.venv/Scripts/python.exe"
 "$PY" "<skill>/scripts/fetch_wx.py" "<微信文章URL>" [输出目录]
 ```
+
+`scripts/` 下四个文件都是兼容入口，等价于 `wechat-save` 的四个子命令；真正的实现在
+`wechat_articles_save/` 包里。两种调用方式结果一致，按手头方便选。
 
 - 第二个参数省略时输出到 `<cwd>/output/`
 - 一条命令出齐 md + html + pdf

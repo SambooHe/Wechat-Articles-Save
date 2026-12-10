@@ -36,9 +36,67 @@
 
 <img src="docs/flow.png" width="700" alt="抓取、清洗、落盘、渲染的完整流程">
 
-## 安装
+## 两种用法：独立程序 / AI 技能
 
-### 1. 放进技能目录（WorkBuddy / Claude Code 等）
+同一个工具两种装法。**不装 AI agent 也能用**，它就是个普通程序。
+
+### 方式一：装成独立程序
+
+#### 1. 一行安装
+
+```bash
+# 直接从 GitHub 装（推荐，装完就有 wechat-save 命令）
+uv tool install git+https://github.com/SambooHe/Wechat-Articles-Save.git
+
+# 或者
+pipx install git+https://github.com/SambooHe/Wechat-Articles-Save.git
+
+# 或者本地克隆后
+git clone https://github.com/SambooHe/Wechat-Articles-Save.git
+cd Wechat-Articles-Save && pip install -e .
+```
+
+#### 2. 图形界面：粘贴、点一下、完事
+
+<img src="docs/gui.png" width="700" alt="图形界面：粘贴链接 → 开始保存 → 自动打开目录">
+
+```bash
+wechat-save gui        # 或 wechat-save-gui
+```
+
+粘链接 → 点「开始保存」→ 跑完自动打开输出目录。日志就在窗口里，出问题能直接看到。
+
+#### 3. 命令行
+
+```bash
+wechat-save "https://mp.weixin.qq.com/s/xxxxxxxx"           # 存到 ~/微信文章存档
+wechat-save "https://mp.weixin.qq.com/s/xxxxxxxx" ./存档     # 指定目录
+wechat-save "https://mp.weixin.qq.com/s/xxxxxxxx" --no-pdf   # 只要 md + html
+```
+
+#### 4. 打成单文件 exe（给没装 Python 的人）
+
+```bash
+pip install "wechat-articles-save[exe]"    # 装 PyInstaller
+python packaging/build_exe.py              # 在仓库根目录运行
+```
+
+产物在 `dist/`：
+
+| 文件 | 大小 | 用途 |
+| --- | --- | --- |
+| `微信文章保存.exe` | 约 15 MB | 双击打开图形界面 |
+| `wechat-save.exe` | 约 15 MB | 命令行 |
+
+单文件、免安装、不需要 Python 环境，拷给别人就能用。
+
+**PyInstaller 不能交叉编译**——出 Windows 的 exe 得在 Windows 上打，macOS / Linux 同理。想给三个平台都出包，就各打一次。
+
+> 实测：Windows 上打包后 `微信文章保存.exe` 双击可用；`wechat-save.exe` 在 cmd 的 GBK 控制台下正常输出（emoji 会退化成 `?`，不影响功能）。
+
+### 方式二：作为 AI 技能（WorkBuddy / Claude Code）
+
+#### 1. 放进技能目录
 
 ```bash
 git clone https://github.com/SambooHe/Wechat-Articles-Save.git \
@@ -47,9 +105,9 @@ git clone https://github.com/SambooHe/Wechat-Articles-Save.git \
 
 Windows 上路径换成 `C:\Users\<你>\.workbuddy-ai\skills\wechat-articles-save`。
 
-> 不放技能目录也能用：脚本是独立的命令行工具，`python scripts/fetch_wx.py <url>` 直接跑。
+> 不放技能目录也能用。`scripts/` 下的四个文件是兼容入口，等价于 `wechat-save` 的四个子命令，老命令照旧能跑。
 
-### 2. 建独立虚拟环境
+#### 2. 建独立虚拟环境
 
 用 [uv](https://github.com/astral-sh/uv)（推荐，几秒装完）：
 
@@ -72,7 +130,7 @@ python -m venv .venv
 .venv/bin/python -m pip install requests beautifulsoup4 markdownify markdown-it-py           # macOS / Linux
 ```
 
-### 3. 确认有一个 Chromium 内核浏览器
+#### 3. 确认有一个 Chromium 内核浏览器
 
 PDF 靠它无头打印。Chrome / Edge / Chromium / Brave 任意一个即可，**脚本会自动探测三平台的常见安装位置和 PATH**，通常什么都不用配。
 
@@ -99,12 +157,13 @@ export WX_PDF_BROWSER="/Applications/Google Chrome.app/Contents/MacOS/Google Chr
 | 虚拟环境位置 | 自动识别 `.venv/Lib/site-packages`（Windows）与 `.venv/lib/python*/site-packages`（macOS / Linux） |
 | 浏览器路径 | 三平台候选列表 + PATH 探测，可用 `WX_PDF_BROWSER` 覆盖 |
 | 代理 | 不写死。走 `http_proxy` / `https_proxy` 环境变量，不设就直连 |
-| 输出目录 | 默认当前目录下 `output/`，也可命令行指定 |
+| 输出目录 | 图形界面默认 `~/微信文章存档`，命令行默认当前目录 `output/`，都能改 |
 | 账号 / 密钥 | 一个都不需要。抓的是公开文章页，不登录 |
+| Python 环境 | 装包或打 exe 都行；exe 完全不需要 Python |
 
-## 用法
+## 命令细节
 
-下面的 `$PY` 指你自己的解释器：
+方式一装好后直接用 `wechat-save`。下面的 `$PY` 写法适用于「方式二」（克隆到本地、没装包）的情况：
 
 ```bash
 # Windows
@@ -173,6 +232,8 @@ PY=".venv/bin/python"
 
 ## 产出结构
 
+默认位置：图形界面存到 `~/微信文章存档`，命令行存到当前目录下 `output/`，都可以改。
+
 ```
 output/
 └── 文章标题/
@@ -230,6 +291,13 @@ output/
 </details>
 
 <details>
+<summary><b>电脑上没有 Python，能用吗？</b></summary>
+
+能。用 `packaging/build_exe.py` 打成单文件 exe（约 15 MB），拷到任何 Windows 机器上双击就能用，目标机器不需要装 Python。README 的「方式一 · 第 4 步」有完整命令。
+
+</details>
+
+<details>
 <summary><b>能不能批量抓？</b></summary>
 
 可以，一条命令一篇。文章页本身约 4MB（内联样式 + JS），这是速度下限，低于 3 秒不可能。
@@ -260,14 +328,20 @@ output/
 ## 文件说明
 
 ```
+wechat_articles_save/          包本体（pip 安装的就是它）
+  cli.py                       命令行入口：wechat-save
+  gui.py                       图形界面：wechat-save-gui
+  fetch.py                     抓取 + 出 md / html / pdf
+  render.py                    从 md 或 content.html 补生成 html / pdf
+  check.py                     存档体检（只读）
+  comments.py                  读者留言结构化并入
+packaging/                     打包成 exe 的启动器与构建脚本
+scripts/                       兼容入口（等价于 wechat-save 的子命令）
 SKILL.md                       技能说明（WorkBuddy / Claude Code 读取）
-scripts/fetch_wx.py            抓取 + 出 md / html / pdf
-scripts/md2html.py             从 md 或 content.html 补生成 html / pdf
-scripts/verify.py              存档体检（只读）
-scripts/add_comments.py        读者留言结构化并入
 references/troubleshooting.md  故障排查与排版失真的坑
 references/sample-comments.txt 留言解析样例（虚构数据）
-docs/                          README 配图
+docs/                          README 配图与界面截图
+pyproject.toml                 包定义与命令注册
 NOTICE                         第三方代码来源与上游 MIT 许可
 ```
 

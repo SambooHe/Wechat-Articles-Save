@@ -4,6 +4,13 @@ venv/
 __pycache__/
 *.py[cod]
 
+# 打包
+build/
+dist/
+*.spec
+*.egg-info/
+*.egg
+
 # 产出物
 output/
 
